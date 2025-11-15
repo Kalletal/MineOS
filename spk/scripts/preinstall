@@ -1,0 +1,75 @@
+#!/bin/bash
+# preinstall script for MineOS - dependency and compatibility checks
+
+PKG_NAME="MineOS"
+
+log() {
+    echo "[MineOS preinstall] $1"
+    logger -t "${PKG_NAME}" "$1"
+}
+
+error_exit() {
+    log "ERROR: $1"
+    exit 1
+}
+
+# Check DSM version
+DSM_VERSION=$(grep -oP 'productversion="\K[^"]+' /etc.defaults/VERSION 2>/dev/null | cut -d'-' -f1)
+DSM_BUILD=$(grep -oP 'buildnumber="\K[^"]+' /etc.defaults/VERSION 2>/dev/null)
+
+log "Detected DSM version: ${DSM_VERSION}-${DSM_BUILD}"
+
+if [ -z "${DSM_VERSION}" ]; then
+    error_exit "Could not determine DSM version"
+fi
+
+# Check minimum DSM version (7.0)
+MAJOR_VERSION=$(echo "${DSM_VERSION}" | cut -d'.' -f1)
+if [ "${MAJOR_VERSION}" -lt 7 ]; then
+    error_exit "MineOS requires DSM 7.0 or higher. Current version: ${DSM_VERSION}"
+fi
+
+# Check architecture
+ARCH=$(uname -m)
+log "Detected architecture: ${ARCH}"
+
+if [ "${ARCH}" != "x86_64" ]; then
+    error_exit "MineOS requires x86_64 architecture. Current: ${ARCH}"
+fi
+
+# Check for Java (warn if not found, but don't fail)
+JAVA_FOUND=false
+for java_pkg in Java8 Java11 Java17 Java21; do
+    if [ -d "/var/packages/${java_pkg}" ]; then
+        log "Found ${java_pkg} package"
+        JAVA_FOUND=true
+        break
+    fi
+done
+
+if [ "${JAVA_FOUND}" = "false" ]; then
+    log "WARNING: No Java package detected. You will need to install Java from Package Center to run Minecraft servers."
+    log "Recommended: Java 17 or Java 21"
+fi
+
+# Check available disk space on /volume1 (need at least 1GB)
+if [ -d "/volume1" ]; then
+    AVAILABLE_KB=$(df /volume1 | tail -1 | awk '{print $4}')
+    AVAILABLE_MB=$((AVAILABLE_KB / 1024))
+    log "Available space on /volume1: ${AVAILABLE_MB} MB"
+
+    if [ ${AVAILABLE_MB} -lt 1024 ]; then
+        log "WARNING: Less than 1GB available on /volume1. Minecraft servers require significant disk space."
+    fi
+else
+    log "WARNING: /volume1 not found. Ensure you have a storage volume configured."
+fi
+
+# Check if port 8443 is available
+if netstat -tuln | grep -q ":8443 "; then
+    log "WARNING: Port 8443 is already in use. MineOS web interface may not be accessible."
+    log "You may need to change the port in /var/packages/MineOS/etc/mineos.conf after installation."
+fi
+
+log "Pre-installation checks completed successfully"
+exit 0

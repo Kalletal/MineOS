@@ -1,0 +1,38 @@
+# Build artifacts
+build/output/
+build/toolchain/
+*.spk
+*.tar.gz
+*.tgz
+
+# Node.js
+node_modules/
+npm-debug.log*
+package-lock.json
+
+# MineOS runtime
+/var/
+*.pid
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+/tmp/
+*.tmp
+*.bak
+
+# Secrets and local config
+*.key
+*.crt
+*.pem
+local.conf

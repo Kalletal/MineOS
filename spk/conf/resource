@@ -1,0 +1,26 @@
+{
+  "webservice": {
+    "services": [{
+      "service": "mineos",
+      "display_name": "MineOS Web UI",
+      "support_server": "2",
+      "type": "nodejs",
+      "root": "target",
+      "backend": 2,
+      "port_forward": "yes",
+      "connect_timeout": 60,
+      "read_timeout": 3600,
+      "send_timeout": 60
+    }],
+    "portals": [{
+      "service": "mineos",
+      "type": "alias",
+      "name": "MineOS",
+      "alias": "/",
+      "app": "SYNO.SDS.MineOS"
+    }]
+  },
+  "port-config": {
+    "protocol-file": "target/etc/mineos.conf"
+  }
+}

@@ -1,0 +1,6 @@
+[submodule "build/spksrc"]
+	path = build/spksrc
+	url = https://github.com/SynoCommunity/spksrc.git
+[submodule "mineos-node/upstream"]
+	path = mineos-node/upstream
+	url = https://github.com/hexparrot/mineos-node.git

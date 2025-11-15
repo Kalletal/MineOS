@@ -1,0 +1,17 @@
+use_https = true
+socket_host = '0.0.0.0'
+socket_port = 8443
+base_directory = '/volume1/minecraft'
+backup_directory = '/volume1/minecraft-backups'
+
+ssl_private_key = '/var/packages/MineOS/etc/ssl/mineos.key'
+ssl_certificate = '/var/packages/MineOS/etc/ssl/mineos.crt'
+ssl_cert_chain = ''
+
+webui_locale = 'en_US'
+additional_logfiles = ''
+optional_columns = ''
+
+# DSM-specific settings
+log_directory = '/var/packages/MineOS/var/logs'
+profiles_directory = '/var/packages/MineOS/var/profiles'

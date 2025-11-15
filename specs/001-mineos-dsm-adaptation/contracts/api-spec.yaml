@@ -1,0 +1,905 @@
+openapi: 3.0.3
+info:
+  title: MineOS-DSM API
+  description: |
+    REST API for MineOS-DSM Minecraft server management interface.
+    This documents the existing MineOS-node API adapted for DSM.
+  version: 1.0.0-DSM1
+  contact:
+    name: MineOS-DSM Project
+  license:
+    name: GPL-3.0
+    url: https://www.gnu.org/licenses/gpl-3.0.html
+
+servers:
+  - url: https://{nas-address}:8443
+    description: MineOS-DSM instance
+    variables:
+      nas-address:
+        default: localhost
+        description: Synology NAS IP or hostname
+
+tags:
+  - name: Authentication
+    description: User authentication and session management
+  - name: Servers
+    description: Minecraft server management
+  - name: Backups
+    description: Backup and restore operations
+  - name: Tasks
+    description: Scheduled task management
+  - name: Profiles
+    description: Server profile (version) management
+  - name: System
+    description: System information and health
+
+paths:
+  /auth/login:
+    post:
+      tags: [Authentication]
+      summary: Authenticate user
+      description: Authenticate using DSM credentials and create session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username:
+                  type: string
+                  example: admin
+                password:
+                  type: string
+                  format: password
+      responses:
+        '200':
+          description: Authentication successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  username:
+                    type: string
+                    example: admin
+                  permissions:
+                    type: array
+                    items:
+                      type: string
+                    example: ["administrators"]
+        '401':
+          description: Authentication failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /auth/logout:
+    post:
+      tags: [Authentication]
+      summary: Logout user
+      description: Destroy session and logout
+      responses:
+        '200':
+          description: Logout successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+
+  /api/servers:
+    get:
+      tags: [Servers]
+      summary: List all servers
+      description: Get list of all configured Minecraft servers
+      responses:
+        '200':
+          description: Server list retrieved
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ServerInstance'
+
+    post:
+      tags: [Servers]
+      summary: Create new server
+      description: Create a new Minecraft server instance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateServerRequest'
+      responses:
+        '201':
+          description: Server created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServerInstance'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Server name already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/servers/{serverName}:
+    get:
+      tags: [Servers]
+      summary: Get server details
+      description: Get detailed information about a specific server
+      parameters:
+        - $ref: '#/components/parameters/ServerName'
+      responses:
+        '200':
+          description: Server details retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServerInstance'
+        '404':
+          description: Server not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      tags: [Servers]
+      summary: Delete server
+      description: Delete a Minecraft server and its files
+      parameters:
+        - $ref: '#/components/parameters/ServerName'
+      responses:
+        '200':
+          description: Server deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+        '400':
+          description: Cannot delete running server
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Server not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/servers/{serverName}/start:
+    post:
+      tags: [Servers]
+      summary: Start server
+      description: Start a stopped Minecraft server
+      parameters:
+        - $ref: '#/components/parameters/ServerName'
+      responses:
+        '200':
+          description: Server starting
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  status:
+                    type: string
+                    example: starting
+        '400':
+          description: Server already running
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/servers/{serverName}/stop:
+    post:
+      tags: [Servers]
+      summary: Stop server
+      description: Stop a running Minecraft server
+      parameters:
+        - $ref: '#/components/parameters/ServerName'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                graceful:
+                  type: boolean
+                  default: true
+                  description: Send stop command or kill process
+                delay:
+                  type: integer
+                  default: 10
+                  description: Seconds to wait before force stop
+      responses:
+        '200':
+          description: Server stopping
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  status:
+                    type: string
+                    example: stopping
+
+  /api/servers/{serverName}/restart:
+    post:
+      tags: [Servers]
+      summary: Restart server
+      description: Stop and start a server
+      parameters:
+        - $ref: '#/components/parameters/ServerName'
+      responses:
+        '200':
+          description: Server restarting
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+
+  /api/servers/{serverName}/console:
+    get:
+      tags: [Servers]
+      summary: Get console output
+      description: Get recent console log output
+      parameters:
+        - $ref: '#/components/parameters/ServerName'
+        - name: lines
+          in: query
+          schema:
+            type: integer
+            default: 100
+          description: Number of recent lines to return
+      responses:
+        '200':
+          description: Console output retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  lines:
+                    type: array
+                    items:
+                      type: string
+                    example: ["[14:30:22] [Server thread/INFO]: Done (1.234s)!"]
+
+    post:
+      tags: [Servers]
+      summary: Send console command
+      description: Execute command on running server
+      parameters:
+        - $ref: '#/components/parameters/ServerName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [command]
+              properties:
+                command:
+                  type: string
+                  example: save-all
+      responses:
+        '200':
+          description: Command sent
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+        '400':
+          description: Server not running
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/servers/{serverName}/properties:
+    get:
+      tags: [Servers]
+      summary: Get server properties
+      description: Get server.properties configuration
+      parameters:
+        - $ref: '#/components/parameters/ServerName'
+      responses:
+        '200':
+          description: Properties retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+                example:
+                  server-port: "25565"
+                  max-players: "20"
+                  difficulty: "normal"
+
+    put:
+      tags: [Servers]
+      summary: Update server properties
+      description: Update server.properties configuration
+      parameters:
+        - $ref: '#/components/parameters/ServerName'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties:
+                type: string
+      responses:
+        '200':
+          description: Properties updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+
+  /api/backups/{serverName}:
+    get:
+      tags: [Backups]
+      summary: List server backups
+      description: Get list of all backups for a server
+      parameters:
+        - $ref: '#/components/parameters/ServerName'
+      responses:
+        '200':
+          description: Backup list retrieved
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BackupPoint'
+
+    post:
+      tags: [Backups]
+      summary: Create backup
+      description: Create a new backup of server world
+      parameters:
+        - $ref: '#/components/parameters/ServerName'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                description:
+                  type: string
+                  example: Manual backup before update
+      responses:
+        '201':
+          description: Backup created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BackupPoint'
+
+  /api/backups/{serverName}/{backupId}:
+    delete:
+      tags: [Backups]
+      summary: Delete backup
+      description: Delete a specific backup
+      parameters:
+        - $ref: '#/components/parameters/ServerName'
+        - name: backupId
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "20251115-143022"
+      responses:
+        '200':
+          description: Backup deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+
+  /api/backups/{serverName}/{backupId}/restore:
+    post:
+      tags: [Backups]
+      summary: Restore from backup
+      description: Restore server world from backup
+      parameters:
+        - $ref: '#/components/parameters/ServerName'
+        - name: backupId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Restore initiated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+        '400':
+          description: Server must be stopped
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/tasks:
+    get:
+      tags: [Tasks]
+      summary: List all scheduled tasks
+      description: Get list of all scheduled tasks
+      responses:
+        '200':
+          description: Task list retrieved
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ScheduledTask'
+
+    post:
+      tags: [Tasks]
+      summary: Create scheduled task
+      description: Create a new scheduled task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTaskRequest'
+      responses:
+        '201':
+          description: Task created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScheduledTask'
+
+  /api/tasks/{taskId}:
+    delete:
+      tags: [Tasks]
+      summary: Delete task
+      description: Delete a scheduled task
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Task deleted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+
+    patch:
+      tags: [Tasks]
+      summary: Update task
+      description: Update task enabled status or schedule
+      parameters:
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                enabled:
+                  type: boolean
+                schedule:
+                  type: string
+                  example: "0 3 * * *"
+      responses:
+        '200':
+          description: Task updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ScheduledTask'
+
+  /api/profiles:
+    get:
+      tags: [Profiles]
+      summary: List server profiles
+      description: Get list of available Minecraft server versions
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [vanilla, forge, fabric, paper, spigot]
+          description: Filter by server type
+      responses:
+        '200':
+          description: Profiles retrieved
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ServerProfile'
+
+  /api/profiles/refresh:
+    post:
+      tags: [Profiles]
+      summary: Refresh profile list
+      description: Update server profile list from upstream sources
+      responses:
+        '200':
+          description: Profiles refreshed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  count:
+                    type: integer
+                    example: 47
+
+  /api/system/info:
+    get:
+      tags: [System]
+      summary: Get system information
+      description: Get NAS system information and resource usage
+      responses:
+        '200':
+          description: System info retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemInfo'
+
+components:
+  parameters:
+    ServerName:
+      name: serverName
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: '^[a-zA-Z0-9_-]+$'
+      example: survival-main
+
+  schemas:
+    ServerInstance:
+      type: object
+      required: [name, type, version, status, port, maxMemory, created, owner]
+      properties:
+        name:
+          type: string
+          pattern: '^[a-zA-Z0-9_-]+$'
+          example: survival-main
+        displayName:
+          type: string
+          example: "Main Survival Server"
+        version:
+          type: string
+          example: "1.20.1"
+        type:
+          type: string
+          enum: [vanilla, forge, fabric, paper, spigot, bungeecord, pocketmine]
+          example: vanilla
+        status:
+          type: string
+          enum: [stopped, starting, running, stopping, crashed]
+          example: running
+        port:
+          type: integer
+          minimum: 1024
+          maximum: 65535
+          example: 25565
+        maxMemory:
+          type: integer
+          minimum: 512
+          maximum: 8192
+          example: 2048
+          description: Maximum memory in MB
+        minMemory:
+          type: integer
+          example: 512
+          description: Minimum memory in MB
+        javaPath:
+          type: string
+          nullable: true
+          example: /var/packages/Java17/target/j2sdk-image/bin/java
+        autoStart:
+          type: boolean
+          example: false
+        created:
+          type: string
+          format: date-time
+        lastModified:
+          type: string
+          format: date-time
+        owner:
+          type: string
+          example: admin
+        playerCount:
+          type: integer
+          nullable: true
+          example: 3
+          description: Current online players (if running)
+
+    CreateServerRequest:
+      type: object
+      required: [name, profileId, port, maxMemory]
+      properties:
+        name:
+          type: string
+          pattern: '^[a-zA-Z0-9_-]+$'
+          maxLength: 64
+        displayName:
+          type: string
+          maxLength: 128
+        profileId:
+          type: string
+          example: vanilla-1.20.1
+        port:
+          type: integer
+          minimum: 1024
+          maximum: 65535
+        maxMemory:
+          type: integer
+          minimum: 512
+          maximum: 8192
+        minMemory:
+          type: integer
+          default: 512
+        autoStart:
+          type: boolean
+          default: false
+
+    BackupPoint:
+      type: object
+      properties:
+        backupId:
+          type: string
+          example: "20251115-143022"
+        serverName:
+          type: string
+          example: survival-main
+        created:
+          type: string
+          format: date-time
+        type:
+          type: string
+          enum: [manual, scheduled, pre-restore, pre-upgrade]
+        size:
+          type: integer
+          example: 524288000
+          description: Backup size in bytes
+        worldName:
+          type: string
+          example: world
+        minecraftVersion:
+          type: string
+          example: "1.20.1"
+        compressionFormat:
+          type: string
+          example: tar.gz
+        integrity:
+          type: string
+          example: "sha256:abc123..."
+        description:
+          type: string
+          nullable: true
+
+    ScheduledTask:
+      type: object
+      properties:
+        taskId:
+          type: string
+          format: uuid
+        serverName:
+          type: string
+        taskType:
+          type: string
+          enum: [backup, restart, stop, start, command]
+        schedule:
+          type: string
+          example: "0 2 * * *"
+          description: Cron expression
+        enabled:
+          type: boolean
+        created:
+          type: string
+          format: date-time
+        createdBy:
+          type: string
+        lastRun:
+          type: string
+          format: date-time
+          nullable: true
+        lastResult:
+          type: string
+          enum: [success, failure, skipped]
+          nullable: true
+        parameters:
+          type: object
+          additionalProperties: true
+
+    CreateTaskRequest:
+      type: object
+      required: [serverName, taskType, schedule]
+      properties:
+        serverName:
+          type: string
+        taskType:
+          type: string
+          enum: [backup, restart, stop, start, command]
+        schedule:
+          type: string
+          example: "0 2 * * *"
+        enabled:
+          type: boolean
+          default: true
+        parameters:
+          type: object
+          additionalProperties: true
+
+    ServerProfile:
+      type: object
+      properties:
+        profileId:
+          type: string
+          example: vanilla-1.20.1
+        name:
+          type: string
+          example: "Minecraft 1.20.1"
+        type:
+          type: string
+          enum: [vanilla, forge, fabric, paper, spigot, bungeecord, pocketmine]
+        version:
+          type: string
+        downloadUrl:
+          type: string
+          format: uri
+        releaseDate:
+          type: string
+          format: date
+        minJavaVersion:
+          type: integer
+          enum: [8, 11, 17, 21]
+        recommended:
+          type: boolean
+        stable:
+          type: boolean
+        fileSize:
+          type: integer
+          nullable: true
+        sha256:
+          type: string
+          nullable: true
+
+    SystemInfo:
+      type: object
+      properties:
+        hostname:
+          type: string
+        uptime:
+          type: integer
+          description: System uptime in seconds
+        cpuUsage:
+          type: number
+          format: float
+          example: 25.5
+          description: CPU usage percentage
+        memoryTotal:
+          type: integer
+          description: Total memory in bytes
+        memoryUsed:
+          type: integer
+          description: Used memory in bytes
+        diskUsage:
+          type: object
+          properties:
+            total:
+              type: integer
+            used:
+              type: integer
+            available:
+              type: integer
+        javaVersions:
+          type: array
+          items:
+            type: object
+            properties:
+              version:
+                type: integer
+              path:
+                type: string
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: Server name already exists
+        code:
+          type: string
+          example: CONFLICT
+        details:
+          type: object
+          nullable: true
+
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: connect.sid
+      description: Session cookie created after login
+
+security:
+  - sessionCookie: []

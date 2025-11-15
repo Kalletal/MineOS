@@ -1,0 +1,42 @@
+#!/bin/bash
+# postuninst script for MineOS - post-uninstallation cleanup
+
+SYNOPKG_PKGNAME="MineOS"
+MINEOS_USER="mineos"
+MINEOS_GROUP="mineos"
+
+log() {
+    echo "[MineOS postuninst] $1"
+    logger -t "${SYNOPKG_PKGNAME}" "$1"
+}
+
+# Note: /var/packages/MineOS/ is automatically removed by DSM
+# This script handles optional cleanup of user and data
+
+log "Post-uninstallation cleanup..."
+
+# Preserve user data by default
+# /volume1/minecraft/ and /volume1/minecraft-backups/ are LEFT INTACT
+# Users can manually delete these if desired
+
+log "User data preserved:"
+log "  - /volume1/minecraft/ (server data)"
+log "  - /volume1/minecraft-backups/ (backups)"
+log ""
+log "To completely remove MineOS data, manually delete these directories"
+
+# Optional: Remove mineos user and group (commented out by default to preserve ownership)
+# Uncomment if you want to remove the user on uninstall:
+
+# if synouser --get ${MINEOS_USER} &>/dev/null; then
+#     synouser --del ${MINEOS_USER}
+#     log "Removed ${MINEOS_USER} user"
+# fi
+
+# if synogroup --get ${MINEOS_GROUP} &>/dev/null; then
+#     synogroup --del ${MINEOS_GROUP}
+#     log "Removed ${MINEOS_GROUP} group"
+# fi
+
+log "Uninstallation completed"
+exit 0

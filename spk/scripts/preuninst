@@ -1,0 +1,32 @@
+#!/bin/bash
+# preuninst script for MineOS - pre-uninstallation cleanup
+
+SYNOPKG_PKGNAME="MineOS"
+SYNOPKG_PKGVAR="/var/packages/${SYNOPKG_PKGNAME}/var"
+
+log() {
+    echo "[MineOS preuninst] $1"
+    logger -t "${SYNOPKG_PKGNAME}" "$1"
+}
+
+log "Stopping MineOS service..."
+
+# Service will be stopped by DSM before this script runs
+# But we ensure all processes are cleaned up
+
+# Stop any remaining Node.js processes
+if [ -f "${SYNOPKG_PKGVAR}/mineos.pid" ]; then
+    PID=$(cat "${SYNOPKG_PKGVAR}/mineos.pid")
+    if ps -p ${PID} > /dev/null 2>&1; then
+        log "Stopping process ${PID}"
+        kill -TERM ${PID} 2>/dev/null
+        sleep 5
+        if ps -p ${PID} > /dev/null 2>&1; then
+            kill -KILL ${PID} 2>/dev/null
+        fi
+    fi
+    rm -f "${SYNOPKG_PKGVAR}/mineos.pid"
+fi
+
+log "Pre-uninstallation cleanup completed"
+exit 0

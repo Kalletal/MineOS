@@ -1,0 +1,126 @@
+#!/bin/bash
+# postinst script for MineOS - post-installation setup
+
+SYNOPKG_PKGNAME="MineOS"
+SYNOPKG_PKGDEST="/var/packages/${SYNOPKG_PKGNAME}/target"
+SYNOPKG_PKGVAR="/var/packages/${SYNOPKG_PKGNAME}/var"
+SYNOPKG_PKGETC="/var/packages/${SYNOPKG_PKGNAME}/etc"
+
+MINEOS_USER="mineos"
+MINEOS_GROUP="mineos"
+
+log() {
+    echo "[MineOS postinst] $1"
+    logger -t "${SYNOPKG_PKGNAME}" "$1"
+}
+
+error_exit() {
+    log "ERROR: $1"
+    exit 1
+}
+
+# Create mineos user and group
+log "Creating ${MINEOS_USER} user and group..."
+
+if ! synogroup --get ${MINEOS_GROUP} &>/dev/null; then
+    synogroup --add ${MINEOS_GROUP} || error_exit "Failed to create ${MINEOS_GROUP} group"
+    log "Created ${MINEOS_GROUP} group"
+fi
+
+if ! synouser --get ${MINEOS_USER} &>/dev/null; then
+    synouser --add ${MINEOS_USER} "" "MineOS Service User" 0 "" 0 || error_exit "Failed to create ${MINEOS_USER} user"
+    synogroup --member ${MINEOS_GROUP} ${MINEOS_USER} || log "Warning: Failed to add ${MINEOS_USER} to ${MINEOS_GROUP}"
+    log "Created ${MINEOS_USER} user"
+fi
+
+# Create directory structure
+log "Creating directory structure..."
+
+mkdir -p "${SYNOPKG_PKGVAR}/logs"
+mkdir -p "${SYNOPKG_PKGVAR}/profiles"
+mkdir -p "${SYNOPKG_PKGETC}"
+mkdir -p "${SYNOPKG_PKGETC}/ssl"
+mkdir -p "/volume1/minecraft/servers"
+mkdir -p "/volume1/minecraft-backups"
+
+# Set ownership and permissions
+log "Setting permissions..."
+
+chown -R ${MINEOS_USER}:${MINEOS_GROUP} "${SYNOPKG_PKGVAR}"
+chmod 0750 "${SYNOPKG_PKGVAR}"
+chmod 0750 "${SYNOPKG_PKGVAR}/logs"
+chmod 0750 "${SYNOPKG_PKGVAR}/profiles"
+
+chown -R ${MINEOS_USER}:${MINEOS_GROUP} "${SYNOPKG_PKGETC}"
+chmod 0750 "${SYNOPKG_PKGETC}"
+chmod 0700 "${SYNOPKG_PKGETC}/ssl"
+
+chown -R ${MINEOS_USER}:${MINEOS_GROUP} "/volume1/minecraft"
+chown -R ${MINEOS_USER}:${MINEOS_GROUP} "/volume1/minecraft-backups"
+chmod 0750 "/volume1/minecraft"
+chmod 0750 "/volume1/minecraft-backups"
+
+# Generate SSL certificates if not exists
+if [ ! -f "${SYNOPKG_PKGETC}/ssl/mineos.key" ] || [ ! -f "${SYNOPKG_PKGETC}/ssl/mineos.crt" ]; then
+    log "Generating self-signed SSL certificate..."
+
+    openssl req -x509 -newkey rsa:4096 \
+        -keyout "${SYNOPKG_PKGETC}/ssl/mineos.key" \
+        -out "${SYNOPKG_PKGETC}/ssl/mineos.crt" \
+        -days 3650 -nodes \
+        -subj "/C=US/ST=State/L=City/O=MineOS/CN=mineos.local" \
+        2>/dev/null
+
+    if [ $? -eq 0 ]; then
+        chown ${MINEOS_USER}:${MINEOS_GROUP} "${SYNOPKG_PKGETC}/ssl/mineos.key"
+        chown ${MINEOS_USER}:${MINEOS_GROUP} "${SYNOPKG_PKGETC}/ssl/mineos.crt"
+        chmod 0600 "${SYNOPKG_PKGETC}/ssl/mineos.key"
+        chmod 0644 "${SYNOPKG_PKGETC}/ssl/mineos.crt"
+        log "SSL certificate generated successfully"
+    else
+        log "WARNING: Failed to generate SSL certificate"
+    fi
+fi
+
+# Copy mineos.conf template if not exists
+if [ ! -f "${SYNOPKG_PKGETC}/mineos.conf" ]; then
+    if [ -f "${SYNOPKG_PKGDEST}/conf/mineos.conf.template" ]; then
+        cp "${SYNOPKG_PKGDEST}/conf/mineos.conf.template" "${SYNOPKG_PKGETC}/mineos.conf"
+        chown ${MINEOS_USER}:${MINEOS_GROUP} "${SYNOPKG_PKGETC}/mineos.conf"
+        chmod 0640 "${SYNOPKG_PKGETC}/mineos.conf"
+        log "Created mineos.conf from template"
+    else
+        log "WARNING: mineos.conf template not found"
+    fi
+fi
+
+# Initialize empty cron.config if not exists
+if [ ! -f "${SYNOPKG_PKGETC}/cron.config" ]; then
+    echo '{"tasks":[]}' > "${SYNOPKG_PKGETC}/cron.config"
+    chown ${MINEOS_USER}:${MINEOS_GROUP} "${SYNOPKG_PKGETC}/cron.config"
+    chmod 0640 "${SYNOPKG_PKGETC}/cron.config"
+    log "Created empty cron.config"
+fi
+
+# Install Node.js dependencies (if package.json exists)
+if [ -f "${SYNOPKG_PKGDEST}/package.json" ]; then
+    log "Installing Node.js dependencies..."
+    cd "${SYNOPKG_PKGDEST}"
+
+    if [ -x "${SYNOPKG_PKGDEST}/bin/npm" ]; then
+        su - ${MINEOS_USER} -s /bin/sh -c "cd ${SYNOPKG_PKGDEST} && ${SYNOPKG_PKGDEST}/bin/npm install --production --no-optional" >> "${SYNOPKG_PKGVAR}/logs/install.log" 2>&1
+        if [ $? -eq 0 ]; then
+            log "Node.js dependencies installed successfully"
+        else
+            log "WARNING: Failed to install some Node.js dependencies (check ${SYNOPKG_PKGVAR}/logs/install.log)"
+        fi
+    else
+        log "WARNING: npm not found, skipping dependency installation"
+    fi
+fi
+
+log "Post-installation completed successfully"
+log "MineOS web interface will be available at: https://<nas-ip>:8443"
+log "Login with your DSM administrator credentials"
+
+exit 0

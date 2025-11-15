@@ -1,0 +1,61 @@
+#!/bin/bash
+# preupgrade script for MineOS - backup config before upgrade
+
+SYNOPKG_PKGNAME="MineOS"
+SYNOPKG_PKGVAR="/var/packages/${SYNOPKG_PKGNAME}/var"
+SYNOPKG_PKGETC="/var/packages/${SYNOPKG_PKGNAME}/etc"
+SYNOPKG_PKGDEST="/var/packages/${SYNOPKG_PKGNAME}/target"
+
+BACKUP_DIR="/tmp/mineos-upgrade"
+
+log() {
+    echo "[MineOS preupgrade] $1"
+    logger -t "${SYNOPKG_PKGNAME}" "$1"
+}
+
+error_exit() {
+    log "ERROR: $1"
+    exit 1
+}
+
+log "Starting pre-upgrade backup..."
+
+# Create backup directory
+mkdir -p "${BACKUP_DIR}"
+chmod 0700 "${BACKUP_DIR}"
+
+# Backup configuration files
+if [ -d "${SYNOPKG_PKGETC}" ]; then
+    log "Backing up configuration files..."
+    cp -a "${SYNOPKG_PKGETC}" "${BACKUP_DIR}/etc" || error_exit "Failed to backup configuration"
+fi
+
+# Record current version
+if [ -f "${SYNOPKG_PKGDEST}/package.json" ]; then
+    VERSION=$(grep -oP '"version":\s*"\K[^"]+' "${SYNOPKG_PKGDEST}/package.json" 2>/dev/null)
+    if [ -n "${VERSION}" ]; then
+        echo "${VERSION}" > "${BACKUP_DIR}/version.txt"
+        log "Current version: ${VERSION}"
+    fi
+fi
+
+# Verify data integrity
+if [ -d "/volume1/minecraft" ]; then
+    SERVER_COUNT=$(find /volume1/minecraft/servers -maxdepth 1 -type d 2>/dev/null | wc -l)
+    log "Found $((SERVER_COUNT - 1)) server(s) in /volume1/minecraft/servers"
+fi
+
+# Service will be stopped by DSM, but ensure it's stopped
+if [ -f "${SYNOPKG_PKGVAR}/mineos.pid" ]; then
+    PID=$(cat "${SYNOPKG_PKGVAR}/mineos.pid")
+    if ps -p ${PID} > /dev/null 2>&1; then
+        log "Stopping MineOS service before upgrade..."
+        kill -TERM ${PID}
+        sleep 3
+    fi
+fi
+
+log "Pre-upgrade backup completed successfully"
+log "Backup location: ${BACKUP_DIR}"
+
+exit 0

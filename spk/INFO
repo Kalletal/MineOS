@@ -1,0 +1,47 @@
+package="MineOS"
+version="1.0.0-DSM1"
+description="Minecraft server management for Synology NAS. Create, manage, and monitor multiple Minecraft servers with automated backups and real-time console access."
+description_fre="Gestion de serveurs Minecraft pour NAS Synology. Créez, gérez et surveillez plusieurs serveurs Minecraft avec des sauvegardes automatiques et un accès console en temps réel."
+arch="geminilake apollolake x86_64"
+os_min_ver="7.0-40000"
+maintainer="MineOS-DSM Project"
+maintainer_url="https://github.com/your-org/mineos-dsm"
+distributor="MineOS-DSM"
+distributor_url="https://github.com/your-org/mineos-dsm"
+support_url="https://github.com/your-org/mineos-dsm/issues"
+thirdparty="yes"
+
+# Firmware compatibility
+firmware="7.0"
+
+# Service configuration
+startable="yes"
+ctl_stop="yes"
+start_dep_services=""
+instuninst_restart_services=""
+
+# Display settings
+displayname="MineOS"
+displayname_fre="MineOS"
+dsmuidir="ui"
+dsmappname="SYNO.SDS.MineOS"
+
+# Admin privileges
+adminport="8443"
+adminprotocol="https"
+admin_port_all_users="true"
+
+# Package Center settings
+silent_install="no"
+silent_upgrade="no"
+silent_uninstall="no"
+
+# Dependencies (optional, recommended)
+# install_dep_packages="Java8:Java11:Java17"
+
+# Changelog
+changelog="Initial release for DSM 7.x - Minecraft server management with DSM integration"
+
+# Beta/RC indicators (remove for production)
+report_url="https://github.com/your-org/mineos-dsm/issues"
+beta="no"

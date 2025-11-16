@@ -132,34 +132,62 @@ else
     exit 1
 fi
 
-# Fix service-setup permissions and add signature before final packaging
-print_step "Fixing service-setup permissions and adding signature..."
+# Fix ALL permissions (package.tgz contents + SPK wrapper) and add signature
+print_step "Fixing all permissions and adding signature for DSM 7.x..."
 WORK_DIR="${BUILD_DIR}/spk/mineos/work-${ARCH}-${DSM_VERSION}"
+STAGING_DIR="${WORK_DIR}/staging"
+
+if [ -d "${STAGING_DIR}" ]; then
+    print_info "Fixing permissions inside package.tgz contents..."
+
+    # Fix staging directory permissions (will be in package.tgz root)
+    chmod 755 "${STAGING_DIR}"
+
+    # Fix all directories to 755
+    find "${STAGING_DIR}" -type d -exec chmod 755 {} \; 2>/dev/null
+
+    # Fix all files to 644
+    find "${STAGING_DIR}" -type f -exec chmod 644 {} \; 2>/dev/null
+
+    # Make shell scripts executable (755)
+    find "${STAGING_DIR}" -type f -name "*.sh" -exec chmod 755 {} \; 2>/dev/null
+    find "${STAGING_DIR}" -type f -name "webui*.js" -exec chmod 755 {} \; 2>/dev/null
+
+    # Recreate package.tgz with fixed permissions
+    print_info "Recreating package.tgz with correct permissions..."
+    cd "${STAGING_DIR}" && \
+    find . -mindepth 1 -maxdepth 1 -not -empty | \
+    tar cpzf "${WORK_DIR}/package.tgz" --owner=root --group=root --files-from=/dev/stdin && \
+    cd "${SCRIPT_DIR}"
+fi
+
+# Fix SPK wrapper files permissions
 if [ -f "${WORK_DIR}/scripts/service-setup" ]; then
     chmod 644 "${WORK_DIR}/scripts/service-setup"
     print_info "Fixed service-setup permissions (664 -> 644)"
-
-    # Create dummy syno_signature.asc for DSM 7.x compatibility
-    print_info "Creating syno_signature.asc for DSM 7.x"
-    ${SCRIPT_DIR}/scripts/create-signature.sh "${WORK_DIR}/syno_signature.asc"
-
-    # Fix all file permissions for DSM 7.x strict requirements
-    find "${WORK_DIR}" -type d -exec chmod 755 {} \; 2>/dev/null
-    find "${WORK_DIR}" -type f -not -path "*/scripts/*" -exec chmod 644 {} \; 2>/dev/null
-    find "${WORK_DIR}/scripts" -type f -exec chmod 755 {} \; 2>/dev/null
-    # service-setup MUST be 644 (not executable) per DSM requirements
-    if [ -f "${WORK_DIR}/scripts/service-setup" ]; then
-        chmod 644 "${WORK_DIR}/scripts/service-setup"
-    fi
-
-    # Recreate SPK with fixed permissions and signature
-    cd "${WORK_DIR}" && \
-    tar cpf "${BUILD_DIR}/packages/MineOS_${ARCH}-${DSM_VERSION}_1.0.0-1.spk" \
-        --group=root --owner=root \
-        package.tgz INFO scripts conf PACKAGE_ICON.PNG PACKAGE_ICON_256.PNG WIZARD_UIFILES syno_signature.asc && \
-    cd "${SCRIPT_DIR}"
-    print_info "SPK recreated with signature and correct permissions"
 fi
+
+# Create dummy syno_signature.asc for DSM 7.x compatibility
+print_info "Creating syno_signature.asc for DSM 7.x"
+${SCRIPT_DIR}/scripts/create-signature.sh "${WORK_DIR}/syno_signature.asc"
+
+# Fix all SPK wrapper file permissions for DSM 7.x strict requirements
+find "${WORK_DIR}" -type d -exec chmod 755 {} \; 2>/dev/null
+find "${WORK_DIR}" -type f -not -path "*/scripts/*" -not -path "*/staging/*" -exec chmod 644 {} \; 2>/dev/null
+find "${WORK_DIR}/scripts" -type f -exec chmod 755 {} \; 2>/dev/null
+# service-setup MUST be 644 (not executable) per DSM requirements
+if [ -f "${WORK_DIR}/scripts/service-setup" ]; then
+    chmod 644 "${WORK_DIR}/scripts/service-setup"
+fi
+
+# Recreate final SPK with fixed permissions and signature
+print_info "Creating final SPK package..."
+cd "${WORK_DIR}" && \
+tar cpf "${BUILD_DIR}/packages/MineOS_${ARCH}-${DSM_VERSION}_1.0.0-1.spk" \
+    --group=root --owner=root \
+    package.tgz INFO scripts conf PACKAGE_ICON.PNG PACKAGE_ICON_256.PNG WIZARD_UIFILES syno_signature.asc && \
+cd "${SCRIPT_DIR}"
+print_info "SPK created with correct permissions and signature"
 
 # Locate the built SPK file
 print_step "Locating built SPK package..."

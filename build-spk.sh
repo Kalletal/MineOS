@@ -132,6 +132,35 @@ else
     exit 1
 fi
 
+# Fix service-setup permissions and add signature before final packaging
+print_step "Fixing service-setup permissions and adding signature..."
+WORK_DIR="${BUILD_DIR}/spk/mineos/work-${ARCH}-${DSM_VERSION}"
+if [ -f "${WORK_DIR}/scripts/service-setup" ]; then
+    chmod 644 "${WORK_DIR}/scripts/service-setup"
+    print_info "Fixed service-setup permissions (664 -> 644)"
+
+    # Create dummy syno_signature.asc for DSM 7.x compatibility
+    print_info "Creating syno_signature.asc for DSM 7.x"
+    ${SCRIPT_DIR}/scripts/create-signature.sh "${WORK_DIR}/syno_signature.asc"
+
+    # Fix all file permissions for DSM 7.x strict requirements
+    find "${WORK_DIR}" -type d -exec chmod 755 {} \; 2>/dev/null
+    find "${WORK_DIR}" -type f -not -path "*/scripts/*" -exec chmod 644 {} \; 2>/dev/null
+    find "${WORK_DIR}/scripts" -type f -exec chmod 755 {} \; 2>/dev/null
+    # service-setup MUST be 644 (not executable) per DSM requirements
+    if [ -f "${WORK_DIR}/scripts/service-setup" ]; then
+        chmod 644 "${WORK_DIR}/scripts/service-setup"
+    fi
+
+    # Recreate SPK with fixed permissions and signature
+    cd "${WORK_DIR}" && \
+    tar cpf "${BUILD_DIR}/packages/MineOS_${ARCH}-${DSM_VERSION}_1.0.0-1.spk" \
+        --group=root --owner=root \
+        package.tgz INFO scripts conf PACKAGE_ICON.PNG PACKAGE_ICON_256.PNG WIZARD_UIFILES syno_signature.asc && \
+    cd "${SCRIPT_DIR}"
+    print_info "SPK recreated with signature and correct permissions"
+fi
+
 # Locate the built SPK file
 print_step "Locating built SPK package..."
 SPK_FILE=$(find "${BUILD_DIR}/packages" -name "MineOS*.spk" -type f | head -n 1)

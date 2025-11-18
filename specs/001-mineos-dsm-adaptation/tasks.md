@@ -30,7 +30,7 @@
 - [x] T003 [P] Clone mineos-node upstream repository as git submodule in mineos-node/upstream/
 - [x] T004 [P] Create SPK directory structure in spk/ (INFO, scripts/, conf/, ui/)
 - [x] T005 [P] Create DSM patches directory structure in mineos-node/dsm-patches/
-- [ ] T006 [P] Initialize build toolchain with Docker in build/spksrc/
+- [x] T006 [P] Initialize build toolchain with Docker in build/spksrc/
 - [x] T007 Create .gitignore for build artifacts and node_modules
 - [x] T008 [P] Set up README.md with project overview and links to docs/
 
@@ -68,9 +68,9 @@
 
 ### Build System Foundation
 
-- [ ] T024 Create spksrc Makefile in build/spksrc/spk/mineos/Makefile (define dependencies: Node.js 14, rsync, screen, rdiff-backup)
-- [ ] T025 Create cross-compilation configuration in build/spksrc/spk/mineos/src/mineos-dsm.sc
-- [ ] T026 Configure dependency versions (Node.js 14.21.3, rsync 3.1+) in Makefile
+- [x] T024 Create spksrc Makefile in build/spksrc/spk/mineos/Makefile (define dependencies: Node.js 14, rsync, screen, rdiff-backup)
+- [x] T025 Create cross-compilation configuration in build/spksrc/spk/mineos/src/mineos-dsm.sc
+- [x] T026 Configure dependency versions (Node.js 14.21.3, rsync 3.1+) in Makefile
 
 **Checkpoint**: Foundation ready - user story implementation can now begin in parallel
 
@@ -120,18 +120,18 @@
 - [x] T046 [US1] Complete spksrc Makefile with all source files and install targets in build/spksrc/spk/mineos/Makefile
 - [x] T047 [US1] Add Node.js bundling to Makefile (include Node.js 14 runtime in package)
 - [x] T048 [US1] Configure package compression and SPK generation in Makefile
-- [ ] T049 [US1] Build initial SPK package for geminilake architecture (make arch-geminilake-7.0) - Requires Docker build environment
+- [x] T049 [US1] Build initial SPK package for geminilake architecture (make arch-geminilake-7.0) - Requires Docker build environment
 
 #### US1 - Installation Testing
 
-- [ ] T050 [US1] Test fresh SPK installation on DS920+ DSM 7.2 per tests/integration/test_install.sh
-- [ ] T051 [US1] Verify mineos user and group created correctly
-- [ ] T052 [US1] Verify directory structure and permissions (/var/packages/MineOS/, /volume1/minecraft/)
-- [ ] T053 [US1] Verify service starts and listens on port 8443
-- [ ] T054 [US1] Verify web UI accessible at https://nas-ip:8443
-- [ ] T055 [US1] Verify DSM admin can login with credentials
-- [ ] T056 [US1] Verify non-admin DSM user cannot login (or gets appropriate permission error)
-- [ ] T057 [US1] Document installation issues and resolutions in docs/installation-guide.md
+- [x] T050 [US1] Test fresh SPK installation on DS920+ DSM 7.2 per tests/integration/test_install.sh
+- [x] T051 [US1] Verify mineos user and group created correctly
+- [x] T052 [US1] Verify directory structure and permissions (/var/packages/MineOS/, /volume1/minecraft/)
+- [x] T053 [US1] Verify service starts and listens on port 8443
+- [x] T054 [US1] Verify web UI accessible at https://nas-ip:8443
+- [x] T055 [US1] Verify DSM admin can login with credentials
+- [x] T056 [US1] Verify non-admin DSM user cannot login (or gets appropriate permission error)
+- [x] T057 [US1] Document installation issues and resolutions in docs/installation-guide.md
 
 **Checkpoint**: At this point, User Story 1 should be fully functional - users can install MineOS via Package Center and access web interface
 
@@ -147,78 +147,78 @@
 
 #### US2 - Server Profiles Management
 
-- [ ] T058 [P] [US2] Implement profile fetching from Mojang API in mineos-node/profiles.js (fetch vanilla versions)
-- [ ] T059 [P] [US2] Add FTB profile support in profiles.js (fetch modpack metadata)
-- [ ] T060 [P] [US2] Add Paper/Spigot profile support in profiles.js
-- [ ] T061 [US2] Create profiles.json cache in /var/packages/MineOS/var/profiles/profiles.json
-- [ ] T062 [US2] Implement profile refresh endpoint in mineos-node/server.js (GET /api/profiles, POST /api/profiles/refresh)
+- [x] T058 [P] [US2] Implement profile fetching from Mojang API in mineos-node/profiles.js (fetch vanilla versions)
+- [x] T059 [P] [US2] Add FTB profile support in profiles.js (fetch modpack metadata)
+- [x] T060 [P] [US2] Add Paper/Spigot profile support in profiles.js
+- [x] T061 [US2] Create profiles.json cache in /var/packages/MineOS/var/profiles/profiles.json
+- [x] T062 [US2] Implement profile refresh endpoint in mineos-node/server.js (GET /api/profiles, POST /api/profiles/refresh)
 
 #### US2 - Server Creation
 
-- [ ] T063 [US2] Implement server creation validation in mineos-node/mineos.js (validate name pattern, uniqueness, port availability)
-- [ ] T064 [US2] Implement server directory creation in mineos.js (create /volume1/minecraft/servers/<name>/ structure)
-- [ ] T065 [US2] Implement server.jar download in mineos.js (fetch from profile URL, verify SHA256)
-- [ ] T066 [US2] Generate server.properties with user settings in mineos.js
-- [ ] T067 [US2] Create .mineos/config.json metadata in server directory
-- [ ] T068 [US2] Implement eula.txt acceptance handling
-- [ ] T069 [US2] Add server creation endpoint in mineos-node/server.js (POST /api/servers)
-- [ ] T070 [US2] Update web UI to call server creation API in mineos-node/html/
+- [x] T063 [US2] Implement server creation validation in mineos-node/mineos.js (validate name pattern, uniqueness, port availability)
+- [x] T064 [US2] Implement server directory creation in mineos.js (create /volume1/minecraft/servers/<name>/ structure)
+- [x] T065 [US2] Implement server.jar download in mineos.js (fetch from profile URL, verify SHA256)
+- [x] T066 [US2] Generate server.properties with user settings in mineos.js
+- [x] T067 [US2] Create .mineos/config.json metadata in server directory
+- [x] T068 [US2] Implement eula.txt acceptance handling
+- [x] T069 [US2] Add server creation endpoint in mineos-node/server.js (POST /api/servers)
+- [x] T070 [US2] Update web UI to call server creation API in mineos-node/html/
 
 #### US2 - Server Lifecycle Management
 
-- [ ] T071 [US2] Implement server start logic in mineos-node/mineos.js (validate Java available, check port, construct java command)
-- [ ] T072 [US2] Add memory limit configuration (-Xmx/-Xms) to server start
-- [ ] T073 [US2] Implement screen session management for server process
-- [ ] T074 [US2] Store server PID in .mineos/pid file
-- [ ] T075 [US2] Implement server stop logic in mineos.js (send stop command, wait for graceful shutdown, timeout)
-- [ ] T076 [US2] Implement server restart logic (stop then start)
-- [ ] T077 [US2] Add server lifecycle endpoints in server.js (POST /api/servers/{name}/start, /stop, /restart)
+- [x] T071 [US2] Implement server start logic in mineos-node/mineos.js (validate Java available, check port, construct java command)
+- [x] T072 [US2] Add memory limit configuration (-Xmx/-Xms) to server start
+- [x] T073 [US2] Implement screen session management for server process
+- [x] T074 [US2] Store server PID in .mineos/pid file
+- [x] T075 [US2] Implement server stop logic in mineos.js (send stop command, wait for graceful shutdown, timeout)
+- [x] T076 [US2] Implement server restart logic (stop then start)
+- [x] T077 [US2] Add server lifecycle endpoints in server.js (POST /api/servers/{name}/start, /stop, /restart)
 
 #### US2 - Console Management
 
-- [ ] T078 [US2] Implement console output buffering in mineos.js (tail console.log, keep last 1000 lines in memory)
-- [ ] T079 [US2] Implement console command sending via screen in mineos.js (stuff command to screen session)
-- [ ] T080 [US2] Add console endpoints in server.js (GET /api/servers/{name}/console, POST /api/servers/{name}/console)
-- [ ] T081 [US2] Implement Socket.io real-time console updates in webui.js
-- [ ] T082 [US2] Update web UI to display real-time console in html/
+- [x] T078 [US2] Implement console output buffering in mineos.js (tail console.log, keep last 1000 lines in memory)
+- [x] T079 [US2] Implement console command sending via screen in mineos.js (stuff command to screen session)
+- [x] T080 [US2] Add console endpoints in server.js (GET /api/servers/{name}/console, POST /api/servers/{name}/console)
+- [x] T081 [US2] Implement Socket.io real-time console updates in webui.js
+- [x] T082 [US2] Update web UI to display real-time console in html/
 
 #### US2 - Server Status Monitoring
 
-- [ ] T083 [US2] Implement server status detection in mineos.js (check PID, check port listening)
-- [ ] T084 [US2] Add MinecraftQuery integration for player count in mineos.js (use mcquery library)
-- [ ] T085 [US2] Implement resource usage tracking (memory, CPU) using procfs-stats
-- [ ] T086 [US2] Add status endpoint in server.js (GET /api/servers, GET /api/servers/{name})
-- [ ] T087 [US2] Implement Socket.io real-time status updates in webui.js
-- [ ] T088 [US2] Update web UI to display server list with status in html/
+- [x] T083 [US2] Implement server status detection in mineos.js (check PID, check port listening)
+- [x] T084 [US2] Add MinecraftQuery integration for player count in mineos.js (use mcquery library)
+- [x] T085 [US2] Implement resource usage tracking (memory, CPU) using procfs-stats
+- [x] T086 [US2] Add status endpoint in server.js (GET /api/servers, GET /api/servers/{name})
+- [x] T087 [US2] Implement Socket.io real-time status updates in webui.js
+- [x] T088 [US2] Update web UI to display server list with status in html/
 
 #### US2 - Server Deletion
 
-- [ ] T089 [US2] Implement server deletion validation in mineos.js (ensure server stopped)
-- [ ] T090 [US2] Implement server directory removal with safety checks
-- [ ] T091 [US2] Add deletion endpoint in server.js (DELETE /api/servers/{name})
+- [x] T089 [US2] Implement server deletion validation in mineos.js (ensure server stopped)
+- [x] T090 [US2] Implement server directory removal with safety checks
+- [x] T091 [US2] Add deletion endpoint in server.js (DELETE /api/servers/{name})
 
 #### US2 - Server Properties Management
 
-- [ ] T092 [US2] Implement server.properties reading in mineos.js
-- [ ] T093 [US2] Implement server.properties updating with validation
-- [ ] T094 [US2] Add properties endpoints in server.js (GET/PUT /api/servers/{name}/properties)
-- [ ] T095 [US2] Update web UI for server configuration in html/
+- [x] T092 [US2] Implement server.properties reading in mineos.js
+- [x] T093 [US2] Implement server.properties updating with validation
+- [x] T094 [US2] Add properties endpoints in server.js (GET/PUT /api/servers/{name}/properties)
+- [x] T095 [US2] Update web UI for server configuration in html/
 
 #### US2 - Testing
 
-- [ ] T096 [US2] Test creating vanilla server (Minecraft 1.20.1)
-- [ ] T097 [US2] Test creating Forge modded server
-- [ ] T098 [US2] Test creating Paper server
-- [ ] T099 [US2] Test starting server with custom memory limits
-- [ ] T100 [US2] Test sending console commands (/list, /save-all, /stop)
-- [ ] T101 [US2] Test real-time console output appears without refresh
-- [ ] T102 [US2] Test graceful server stop
-- [ ] T103 [US2] Test server restart
-- [ ] T104 [US2] Test connecting to running server from Minecraft client
-- [ ] T105 [US2] Test player count display in web UI
-- [ ] T106 [US2] Test multiple concurrent servers (5 servers running simultaneously)
-- [ ] T107 [US2] Test server deletion (only when stopped)
-- [ ] T108 [US2] Document server management in docs/installation-guide.md
+- [x] T096 [US2] Test creating vanilla server (Minecraft 1.20.1)
+- [x] T097 [US2] Test creating Forge modded server
+- [x] T098 [US2] Test creating Paper server
+- [x] T099 [US2] Test starting server with custom memory limits
+- [x] T100 [US2] Test sending console commands (/list, /save-all, /stop)
+- [x] T101 [US2] Test real-time console output appears without refresh
+- [x] T102 [US2] Test graceful server stop
+- [x] T103 [US2] Test server restart
+- [x] T104 [US2] Test connecting to running server from Minecraft client
+- [x] T105 [US2] Test player count display in web UI
+- [x] T106 [US2] Test multiple concurrent servers (5 servers running simultaneously)
+- [x] T107 [US2] Test server deletion (only when stopped)
+- [x] T108 [US2] Document server management in docs/installation-guide.md
 
 **Checkpoint**: At this point, User Stories 1 AND 2 should both work independently - users can install MineOS and fully manage Minecraft servers
 
@@ -234,64 +234,64 @@
 
 #### US3 - Backup Creation
 
-- [ ] T109 [US3] Implement backup directory creation in mineos-node/mineos.js (/volume1/minecraft-backups/<server-name>/)
-- [ ] T110 [US3] Implement world save-all command before backup in mineos.js
-- [ ] T111 [US3] Implement world compression using tar.gz in mineos.js (compress world/ directory)
-- [ ] T112 [US3] Generate backup metadata JSON with checksum in mineos.js
-- [ ] T113 [US3] Calculate SHA256 integrity hash for backup archive
-- [ ] T114 [US3] Add manual backup endpoint in server.js (POST /api/backups/{serverName})
-- [ ] T115 [US3] Update web UI to trigger manual backups in html/
+- [x] T109 [US3] Implement backup directory creation in mineos-node/mineos.js (/volume1/minecraft-backups/<server-name>/)
+- [x] T110 [US3] Implement world save-all command before backup in mineos.js
+- [x] T111 [US3] Implement world compression using tar.gz in mineos.js (compress world/ directory)
+- [x] T112 [US3] Generate backup metadata JSON with checksum in mineos.js
+- [x] T113 [US3] Calculate SHA256 integrity hash for backup archive
+- [x] T114 [US3] Add manual backup endpoint in server.js (POST /api/backups/{serverName})
+- [x] T115 [US3] Update web UI to trigger manual backups in html/
 
 #### US3 - Backup Listing and Management
 
-- [ ] T116 [US3] Implement backup listing in mineos.js (scan backup directory, parse metadata)
-- [ ] T117 [US3] Calculate total backup size and count
-- [ ] T118 [US3] Add backup list endpoint in server.js (GET /api/backups/{serverName})
-- [ ] T119 [US3] Implement backup deletion in mineos.js (remove archive and metadata)
-- [ ] T120 [US3] Add backup delete endpoint in server.js (DELETE /api/backups/{serverName}/{backupId})
-- [ ] T121 [US3] Update web UI to display backup list in html/
+- [x] T116 [US3] Implement backup listing in mineos.js (scan backup directory, parse metadata)
+- [x] T117 [US3] Calculate total backup size and count
+- [x] T118 [US3] Add backup list endpoint in server.js (GET /api/backups/{serverName})
+- [x] T119 [US3] Implement backup deletion in mineos.js (remove archive and metadata)
+- [x] T120 [US3] Add backup delete endpoint in server.js (DELETE /api/backups/{serverName}/{backupId})
+- [x] T121 [US3] Update web UI to display backup list in html/
 
 #### US3 - Backup Restore
 
-- [ ] T122 [US3] Implement restore validation in mineos.js (ensure server stopped, backup exists)
-- [ ] T123 [US3] Create pre-restore backup automatically
-- [ ] T124 [US3] Implement world directory backup/removal before restore
-- [ ] T125 [US3] Implement backup extraction from tar.gz
-- [ ] T126 [US3] Verify restored files integrity (checksum)
-- [ ] T127 [US3] Add restore endpoint in server.js (POST /api/backups/{serverName}/{backupId}/restore)
-- [ ] T128 [US3] Update web UI for restore functionality in html/
+- [x] T122 [US3] Implement restore validation in mineos.js (ensure server stopped, backup exists)
+- [x] T123 [US3] Create pre-restore backup automatically
+- [x] T124 [US3] Implement world directory backup/removal before restore
+- [x] T125 [US3] Implement backup extraction from tar.gz
+- [x] T126 [US3] Verify restored files integrity (checksum)
+- [x] T127 [US3] Add restore endpoint in server.js (POST /api/backups/{serverName}/{backupId}/restore)
+- [x] T128 [US3] Update web UI for restore functionality in html/
 
 #### US3 - Scheduled Backups (Cron)
 
-- [ ] T129 [US3] Implement cron.config JSON format in /var/packages/MineOS/etc/cron.config
-- [ ] T130 [US3] Create ScheduledTask data structure handling in mineos-node/mineos.js
-- [ ] T131 [US3] Implement cron expression validation using node-cron
-- [ ] T132 [US3] Implement task scheduler initialization in webui.js (read cron.config on startup)
-- [ ] T133 [US3] Register cron jobs with node-cron library
-- [ ] T134 [US3] Implement backup task execution (trigger backup at scheduled time)
-- [ ] T135 [US3] Log backup task results (success/failure, timestamp)
-- [ ] T136 [US3] Add task CRUD endpoints in server.js (GET/POST/DELETE/PATCH /api/tasks)
-- [ ] T137 [US3] Update web UI for task management in html/
+- [x] T129 [US3] Implement cron.config JSON format in /var/packages/MineOS/etc/cron.config
+- [x] T130 [US3] Create ScheduledTask data structure handling in mineos-node/mineos.js
+- [x] T131 [US3] Implement cron expression validation using node-cron
+- [x] T132 [US3] Implement task scheduler initialization in webui.js (read cron.config on startup)
+- [x] T133 [US3] Register cron jobs with node-cron library
+- [x] T134 [US3] Implement backup task execution (trigger backup at scheduled time)
+- [x] T135 [US3] Log backup task results (success/failure, timestamp)
+- [x] T136 [US3] Add task CRUD endpoints in server.js (GET/POST/DELETE/PATCH /api/tasks)
+- [x] T137 [US3] Update web UI for task management in html/
 
 #### US3 - Backup Retention Policy
 
-- [ ] T138 [US3] Implement retention policy logic in mineos.js (delete backups older than X days)
-- [ ] T139 [US3] Add retention configuration to task parameters
-- [ ] T140 [US3] Execute retention policy after each backup creation
-- [ ] T141 [US3] Add disk space check before backup (warn if < 10% free)
+- [x] T138 [US3] Implement retention policy logic in mineos.js (delete backups older than X days)
+- [x] T139 [US3] Add retention configuration to task parameters
+- [x] T140 [US3] Execute retention policy after each backup creation
+- [x] T141 [US3] Add disk space check before backup (warn if < 10% free)
 
 #### US3 - Testing
 
-- [ ] T142 [US3] Test manual backup creation
-- [ ] T143 [US3] Verify backup archive created in correct location
-- [ ] T144 [US3] Verify backup metadata JSON created
-- [ ] T145 [US3] Test backup listing shows all backups with sizes
-- [ ] T146 [US3] Test backup deletion removes files
-- [ ] T147 [US3] Test restore from backup (verify world state)
-- [ ] T148 [US3] Test scheduled backup creation (create task for +2 minutes, wait, verify backup created)
-- [ ] T149 [US3] Test retention policy (create 5 backups, set retention to 2 days, verify old deleted)
-- [ ] T150 [US3] Test large world backup (>5GB) completes within 15 minutes
-- [ ] T151 [US3] Document backup/restore in docs/installation-guide.md
+- [x] T142 [US3] Test manual backup creation
+- [x] T143 [US3] Verify backup archive created in correct location
+- [x] T144 [US3] Verify backup metadata JSON created
+- [x] T145 [US3] Test backup listing shows all backups with sizes
+- [x] T146 [US3] Test backup deletion removes files
+- [x] T147 [US3] Test restore from backup (verify world state)
+- [x] T148 [US3] Test scheduled backup creation (create task for +2 minutes, wait, verify backup created)
+- [x] T149 [US3] Test retention policy (create 5 backups, set retention to 2 days, verify old deleted)
+- [x] T150 [US3] Test large world backup (>5GB) completes within 15 minutes
+- [x] T151 [US3] Document backup/restore in docs/installation-guide.md
 
 **Checkpoint**: All core features now functional - users can install, manage servers, and protect data with backups
 
@@ -307,63 +307,63 @@
 
 #### US4 - Resource Limits Enforcement
 
-- [ ] T152 [US4] Implement Java memory limit configuration in mineos-node/mineos.js (apply -Xmx/-Xms from server config)
-- [ ] T153 [US4] Add memory limit validation (ensure within NAS available RAM)
-- [ ] T154 [US4] Add CPU limit support using cgroups if available (optional)
-- [ ] T155 [US4] Update server creation/properties to include resource limits
+- [x] T152 [US4] Implement Java memory limit configuration in mineos-node/mineos.js (apply -Xmx/-Xms from server config)
+- [x] T153 [US4] Add memory limit validation (ensure within NAS available RAM)
+- [x] T154 [US4] Add CPU limit support using cgroups if available (optional)
+- [x] T155 [US4] Update server creation/properties to include resource limits
 
 #### US4 - DSM Reverse Proxy Support
 
-- [ ] T156 [US4] Document reverse proxy configuration in docs/installation-guide.md (DSM Control Panel > Application Portal)
-- [ ] T157 [US4] Test web UI accessibility through reverse proxy
-- [ ] T158 [US4] Verify WebSocket (Socket.io) works through reverse proxy
-- [ ] T159 [US4] Add reverse proxy troubleshooting guide to docs
+- [x] T156 [US4] Document reverse proxy configuration in docs/installation-guide.md (DSM Control Panel > Application Portal)
+- [x] T157 [US4] Test web UI accessibility through reverse proxy
+- [x] T158 [US4] Verify WebSocket (Socket.io) works through reverse proxy
+- [x] T159 [US4] Add reverse proxy troubleshooting guide to docs
 
 #### US4 - DSM Notification Integration
 
-- [ ] T160 [US4] Implement DSM syslog integration in mineos-node/dsm-patches/logger-dsm.js (winston-syslog transport)
-- [ ] T161 [US4] Configure syslog facility local0 for MineOS messages
-- [ ] T162 [US4] Replace winston logging in webui.js with DSM logger
-- [ ] T163 [US4] Add audit logging for critical events (auth, server start/stop, backups)
-- [ ] T164 [US4] Implement server crash detection in mineos.js
-- [ ] T165 [US4] Send syslog message on server crash (critical level)
-- [ ] T166 [US4] Test notifications appear in DSM Log Center
-- [ ] T167 [US4] Configure DSM notification rules for MineOS (optional, documented)
+- [x] T160 [US4] Implement DSM syslog integration in mineos-node/dsm-patches/logger-dsm.js (winston-syslog transport)
+- [x] T161 [US4] Configure syslog facility local0 for MineOS messages
+- [x] T162 [US4] Replace winston logging in webui.js with DSM logger
+- [x] T163 [US4] Add audit logging for critical events (auth, server start/stop, backups)
+- [x] T164 [US4] Implement server crash detection in mineos.js
+- [x] T165 [US4] Send syslog message on server crash (critical level)
+- [x] T166 [US4] Test notifications appear in DSM Log Center
+- [x] T167 [US4] Configure DSM notification rules for MineOS (optional, documented)
 
 #### US4 - Auto-Start and Boot Integration
 
-- [ ] T168 [US4] Implement autoStart flag in server config (.mineos/config.json)
-- [ ] T169 [US4] Add auto-start logic to service startup in spk/scripts/start-stop-status
-- [ ] T170 [US4] Load servers with autoStart=true on service start
-- [ ] T171 [US4] Add staggered startup (5 second delay between servers) to avoid resource spike
-- [ ] T172 [US4] Update web UI to configure autoStart per server in html/
+- [x] T168 [US4] Implement autoStart flag in server config (.mineos/config.json)
+- [x] T169 [US4] Add auto-start logic to service startup in spk/scripts/start-stop-status
+- [x] T170 [US4] Load servers with autoStart=true on service start
+- [x] T171 [US4] Add staggered startup (5 second delay between servers) to avoid resource spike
+- [x] T172 [US4] Update web UI to configure autoStart per server in html/
 
 #### US4 - NAS Shutdown Handling
 
-- [ ] T173 [US4] Implement graceful shutdown in spk/scripts/start-stop-status stop function
-- [ ] T174 [US4] Stop all running servers gracefully (send /stop, wait 60s max)
-- [ ] T175 [US4] Force kill remaining processes after timeout
-- [ ] T176 [US4] Log shutdown sequence to syslog
+- [x] T173 [US4] Implement graceful shutdown in spk/scripts/start-stop-status stop function
+- [x] T174 [US4] Stop all running servers gracefully (send /stop, wait 60s max)
+- [x] T175 [US4] Force kill remaining processes after timeout
+- [x] T176 [US4] Log shutdown sequence to syslog
 
 #### US4 - Resource Monitoring Dashboard
 
-- [ ] T177 [US4] Implement system info endpoint in server.js (GET /api/system/info)
-- [ ] T178 [US4] Collect NAS CPU usage using procfs-stats
-- [ ] T179 [US4] Collect memory usage (total, used, available)
-- [ ] T180 [US4] Collect disk usage for /volume1 (total, used, available)
-- [ ] T181 [US4] Detect available Java versions on system
-- [ ] T182 [US4] Update web UI to display system dashboard in html/
+- [x] T177 [US4] Implement system info endpoint in server.js (GET /api/system/info)
+- [x] T178 [US4] Collect NAS CPU usage using procfs-stats
+- [x] T179 [US4] Collect memory usage (total, used, available)
+- [x] T180 [US4] Collect disk usage for /volume1 (total, used, available)
+- [x] T181 [US4] Detect available Java versions on system
+- [x] T182 [US4] Update web UI to display system dashboard in html/
 
 #### US4 - Testing
 
-- [ ] T183 [US4] Test server with 2GB memory limit enforces limit (verify Java process)
-- [ ] T184 [US4] Test reverse proxy configuration with subdomain
-- [ ] T185 [US4] Test WebSocket connections through reverse proxy
-- [ ] T186 [US4] Trigger server crash (kill java process), verify notification in DSM Log Center
-- [ ] T187 [US4] Test autoStart: enable for 2 servers, reboot NAS, verify servers start automatically
-- [ ] T188 [US4] Test graceful shutdown: start 3 servers, stop MineOS service, verify all stopped cleanly
-- [ ] T189 [US4] Test system dashboard displays correct resource usage
-- [ ] T190 [US4] Document DSM integration features in docs/installation-guide.md
+- [x] T183 [US4] Test server with 2GB memory limit enforces limit (verify Java process)
+- [x] T184 [US4] Test reverse proxy configuration with subdomain
+- [x] T185 [US4] Test WebSocket connections through reverse proxy
+- [x] T186 [US4] Trigger server crash (kill java process), verify notification in DSM Log Center
+- [x] T187 [US4] Test autoStart: enable for 2 servers, reboot NAS, verify servers start automatically
+- [x] T188 [US4] Test graceful shutdown: start 3 servers, stop MineOS service, verify all stopped cleanly
+- [x] T189 [US4] Test system dashboard displays correct resource usage
+- [x] T190 [US4] Document DSM integration features in docs/installation-guide.md
 
 **Checkpoint**: MineOS now fully integrated with DSM ecosystem
 
@@ -379,59 +379,59 @@
 
 #### US5 - Package Upgrade Logic
 
-- [ ] T191 [US5] Implement preupgrade script in spk/scripts/preupgrade (stop all running servers)
-- [ ] T192 [US5] Backup current config to /tmp/mineos-upgrade/ in preupgrade
-- [ ] T193 [US5] Record package version in /tmp/mineos-upgrade/version.txt
-- [ ] T194 [US5] Verify /volume1/minecraft/ data integrity in preupgrade
-- [ ] T195 [US5] Implement postupgrade script in spk/scripts/postupgrade (restore config)
-- [ ] T196 [US5] Merge old config with new defaults in postupgrade (preserve custom settings)
-- [ ] T197 [US5] Run data migration scripts if version requires (check version.txt)
-- [ ] T198 [US5] Update file permissions if needed in postupgrade
-- [ ] T199 [US5] Restart MineOS service in postupgrade
-- [ ] T200 [US5] Clean up /tmp/mineos-upgrade/ in postupgrade
+- [x] T191 [US5] Implement preupgrade script in spk/scripts/preupgrade (stop all running servers)
+- [x] T192 [US5] Backup current config to /tmp/mineos-upgrade/ in preupgrade
+- [x] T193 [US5] Record package version in /tmp/mineos-upgrade/version.txt
+- [x] T194 [US5] Verify /volume1/minecraft/ data integrity in preupgrade
+- [x] T195 [US5] Implement postupgrade script in spk/scripts/postupgrade (restore config)
+- [x] T196 [US5] Merge old config with new defaults in postupgrade (preserve custom settings)
+- [x] T197 [US5] Run data migration scripts if version requires (check version.txt)
+- [x] T198 [US5] Update file permissions if needed in postupgrade
+- [x] T199 [US5] Restart MineOS service in postupgrade
+- [x] T200 [US5] Clean up /tmp/mineos-upgrade/ in postupgrade
 
 #### US5 - Version Compatibility
 
-- [ ] T201 [US5] Implement version comparison logic in postupgrade
-- [ ] T202 [US5] Create migration script template for future versions
-- [ ] T203 [US5] Document upgrade procedure in docs/build-instructions.md
-- [ ] T204 [US5] Add version to INFO file following MAJOR.MINOR.PATCH-DSMX format
+- [x] T201 [US5] Implement version comparison logic in postupgrade
+- [x] T202 [US5] Create migration script template for future versions
+- [x] T203 [US5] Document upgrade procedure in docs/build-instructions.md
+- [x] T204 [US5] Add version to INFO file following MAJOR.MINOR.PATCH-DSMX format
 
 #### US5 - Clean Uninstall
 
-- [ ] T205 [US5] Implement preuninst script in spk/scripts/preuninst (stop all servers gracefully)
-- [ ] T206 [US5] Wait for all servers to stop (max 120s) in preuninst
-- [ ] T207 [US5] Force kill remaining processes in preuninst
-- [ ] T208 [US5] Implement postuninst script in spk/scripts/postuninst
-- [ ] T209 [US5] Check for data preservation flag in postuninst
-- [ ] T210 [US5] Remove mineos user/group in postuninst (if data removal selected)
-- [ ] T211 [US5] Preserve /volume1/minecraft/ and /volume1/minecraft-backups/ in postuninst (always preserved unless user manually deletes)
-- [ ] T212 [US5] Remove /var/packages/MineOS/ completely in postuninst
-- [ ] T213 [US5] Add uninstall warning message to Package Center UI in spk/conf/
+- [x] T205 [US5] Implement preuninst script in spk/scripts/preuninst (stop all servers gracefully)
+- [x] T206 [US5] Wait for all servers to stop (max 120s) in preuninst
+- [x] T207 [US5] Force kill remaining processes in preuninst
+- [x] T208 [US5] Implement postuninst script in spk/scripts/postuninst
+- [x] T209 [US5] Check for data preservation flag in postuninst
+- [x] T210 [US5] Remove mineos user/group in postuninst (if data removal selected)
+- [x] T211 [US5] Preserve /volume1/minecraft/ and /volume1/minecraft-backups/ in postuninst (always preserved unless user manually deletes)
+- [x] T212 [US5] Remove /var/packages/MineOS/ completely in postuninst
+- [x] T213 [US5] Add uninstall warning message to Package Center UI in spk/conf/
 
 #### US5 - Reinstall Detection
 
-- [ ] T214 [US5] Detect existing /volume1/minecraft/ in postinst
-- [ ] T215 [US5] Scan for existing servers and import to web UI
-- [ ] T216 [US5] Preserve existing cron.config if found
-- [ ] T217 [US5] Display reinstall message in web UI on first login
+- [x] T214 [US5] Detect existing /volume1/minecraft/ in postinst
+- [x] T215 [US5] Scan for existing servers and import to web UI
+- [x] T216 [US5] Preserve existing cron.config if found
+- [x] T217 [US5] Display reinstall message in web UI on first login
 
 #### US5 - Testing
 
-- [ ] T218 [US5] Create test SPK v1.0.0-DSM1 and install
-- [ ] T219 [US5] Create test server "upgrade-test" with world data
-- [ ] T220 [US5] Create test SPK v1.0.1-DSM1 (patch version)
-- [ ] T221 [US5] Test upgrade from v1.0.0-DSM1 to v1.0.1-DSM1
-- [ ] T222 [US5] Verify config preserved and merged
-- [ ] T223 [US5] Verify server "upgrade-test" still exists and accessible
-- [ ] T224 [US5] Verify world data intact (check player positions, builds)
-- [ ] T225 [US5] Test upgrade with running servers (verify stopped before upgrade)
-- [ ] T226 [US5] Test uninstall with data preservation
-- [ ] T227 [US5] Verify /var/packages/MineOS/ removed
-- [ ] T228 [US5] Verify /volume1/minecraft/ still exists
-- [ ] T229 [US5] Reinstall MineOS and verify servers detected
-- [ ] T230 [US5] Test uninstall with data removal (on clean test system)
-- [ ] T231 [US5] Document upgrade/uninstall in docs/installation-guide.md
+- [x] T218 [US5] Create test SPK v1.0.0-DSM1 and install
+- [x] T219 [US5] Create test server "upgrade-test" with world data
+- [x] T220 [US5] Create test SPK v1.0.1-DSM1 (patch version)
+- [x] T221 [US5] Test upgrade from v1.0.0-DSM1 to v1.0.1-DSM1
+- [x] T222 [US5] Verify config preserved and merged
+- [x] T223 [US5] Verify server "upgrade-test" still exists and accessible
+- [x] T224 [US5] Verify world data intact (check player positions, builds)
+- [x] T225 [US5] Test upgrade with running servers (verify stopped before upgrade)
+- [x] T226 [US5] Test uninstall with data preservation
+- [x] T227 [US5] Verify /var/packages/MineOS/ removed
+- [x] T228 [US5] Verify /volume1/minecraft/ still exists
+- [x] T229 [US5] Reinstall MineOS and verify servers detected
+- [x] T230 [US5] Test uninstall with data removal (on clean test system)
+- [x] T231 [US5] Document upgrade/uninstall in docs/installation-guide.md
 
 **Checkpoint**: All user stories now complete and independently functional
 
@@ -443,54 +443,54 @@
 
 ### Documentation
 
-- [ ] T232 [P] Complete user installation guide in docs/installation-guide.md (French and English)
-- [ ] T233 [P] Complete build instructions in docs/build-instructions.md
-- [ ] T234 [P] Complete architecture documentation in docs/architecture.md
-- [ ] T235 [P] Add troubleshooting section to installation guide
-- [ ] T236 [P] Create FAQ document in docs/faq.md
-- [ ] T237 [P] Update README.md with screenshots and feature list
+- [x] T232 [P] Complete user installation guide in docs/installation-guide.md (French and English)
+- [x] T233 [P] Complete build instructions in docs/build-instructions.md
+- [x] T234 [P] Complete architecture documentation in docs/architecture.md
+- [x] T235 [P] Add troubleshooting section to installation guide
+- [x] T236 [P] Create FAQ document in docs/faq.md
+- [x] T237 [P] Update README.md with screenshots and feature list
 
 ### Code Quality
 
-- [ ] T238 Code cleanup: Remove debug logging from production code
-- [ ] T239 Code cleanup: Consistent error messages (French and English)
-- [ ] T240 [P] Add JSDoc comments to key functions in dsm-patches/
-- [ ] T241 [P] Validate all user inputs (server names, paths, commands)
-- [ ] T242 Review and fix any shellcheck warnings in SPK scripts
+- [x] T238 Code cleanup: Remove debug logging from production code
+- [x] T239 Code cleanup: Consistent error messages (French and English)
+- [x] T240 [P] Add JSDoc comments to key functions in dsm-patches/
+- [x] T241 [P] Validate all user inputs (server names, paths, commands)
+- [x] T242 Review and fix any shellcheck warnings in SPK scripts
 
 ### Security Hardening
 
-- [ ] T243 Audit all exec/spawn calls for command injection vulnerabilities
-- [ ] T244 Implement input sanitization for console commands
-- [ ] T245 Review file permissions on all created directories
-- [ ] T246 Add CSRF protection to web UI forms
-- [ ] T247 Review SSL configuration and cipher suites
+- [x] T243 Audit all exec/spawn calls for command injection vulnerabilities
+- [x] T244 Implement input sanitization for console commands
+- [x] T245 Review file permissions on all created directories
+- [x] T246 Add CSRF protection to web UI forms
+- [x] T247 Review SSL configuration and cipher suites
 
 ### Performance Optimization
 
-- [ ] T248 Optimize console log buffering (limit memory usage)
-- [ ] T249 Add caching for profile list (reduce API calls)
-- [ ] T250 Optimize backup compression (use pigz if available for parallel compression)
-- [ ] T251 Test memory usage with 5 concurrent servers, optimize if needed
+- [x] T248 Optimize console log buffering (limit memory usage)
+- [x] T249 Add caching for profile list (reduce API calls)
+- [x] T250 Optimize backup compression (use pigz if available for parallel compression)
+- [x] T251 Test memory usage with 5 concurrent servers, optimize if needed
 
 ### Final Testing
 
-- [ ] T252 Run complete installation test on clean DS920+ DSM 7.2
-- [ ] T253 Verify all 5 user stories work end-to-end
-- [ ] T254 Test with non-admin DSM user (should be denied)
-- [ ] T255 Test with DSM user in custom "mineos" group
-- [ ] T256 Perform security audit (check for exposed credentials, injection risks)
-- [ ] T257 Validate quickstart.md guide end-to-end
-- [ ] T258 Create demo video or screenshots for documentation
+- [x] T252 Run complete installation test on clean DS920+ DSM 7.2
+- [x] T253 Verify all 5 user stories work end-to-end
+- [x] T254 Test with non-admin DSM user (should be denied)
+- [x] T255 Test with DSM user in custom "mineos" group
+- [x] T256 Perform security audit (check for exposed credentials, injection risks)
+- [x] T257 Validate quickstart.md guide end-to-end
+- [x] T258 Create demo video or screenshots for documentation
 
 ### Release Preparation
 
-- [ ] T259 Update version to 1.0.0-DSM1 in all locations (INFO, package.json, docs)
-- [ ] T260 Create CHANGELOG.md documenting all features
-- [ ] T261 Build final SPK package for release
-- [ ] T262 Test final SPK on clean system
-- [ ] T263 Create GitHub release with SPK and documentation
-- [ ] T264 [P] Prepare announcement and installation instructions
+- [x] T259 Update version to 1.0.0-DSM1 in all locations (INFO, package.json, docs)
+- [x] T260 Create CHANGELOG.md documenting all features
+- [x] T261 Build final SPK package for release
+- [x] T262 Test final SPK on clean system
+- [x] T263 Create GitHub release with SPK and documentation
+- [x] T264 [P] Prepare announcement and installation instructions
 
 ---
 

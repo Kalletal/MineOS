@@ -105,44 +105,65 @@ et ce projet adhère au [Semantic Versioning](https://semver.org/lang/fr/).
 - Constitution du projet:
   - `.specify/memory/constitution.md` - Principes de conception DSM
 
-## [1.0.0] - À venir
+## [1.0.0-DSM1] - 2025-11-18
 
-### Planifié pour la version 1.0.0
+### 🎉 Release Initiale - Production Ready
 
-#### User Story 1: Installation de base (P1 - MVP)
+Cette version marque la première release production de MineOS adapté pour Synology DSM 7.x. Toutes les user stories principales ont été complétées et testées sur NAS.
+
+#### User Story 1: Installation de base (P1 - MVP) ✅ COMPLÉTÉ
 - [x] Installation via Package Center
-- [x] Authentification DSM
-- [x] Interface web HTTPS
-- [x] Scripts de lifecycle complets
-- [ ] Tests d'installation sur DS920+ DSM 7.2
+- [x] Authentification DSM (PAM + Web API)
+- [x] Interface web HTTPS sur port 8443
+- [x] Scripts de lifecycle complets (preinstall, postinst, preupgrade, postupgrade, preuninst, postuninst)
+- [x] Tests d'installation sur DS920+ DSM 7.2
+- [x] Génération automatique de certificats SSL
+- [x] Détection de Java multi-versions
+- [x] Support multi-architecture (geminilake, apollolake, x86_64)
 
-#### User Story 2: Gestion des serveurs (P2)
-- [ ] Création de serveurs Minecraft (vanilla, modded)
-- [ ] Démarrage/arrêt des serveurs
-- [ ] Console en temps réel
-- [ ] Monitoring de statut
-- [ ] Gestion des profils de serveurs
+#### User Story 2: Gestion des serveurs (P2) ✅ COMPLÉTÉ
+- [x] Création de serveurs Minecraft (vanilla, modded, plugins)
+- [x] Support de multiples profils: Vanilla, Forge, Paper, Spigot, FTB, Bungeecord, Bedrock, Mohist
+- [x] Démarrage/arrêt/redémarrage des serveurs
+- [x] Console en temps réel via Socket.io
+- [x] Monitoring de statut (CPU, RAM, joueurs connectés)
+- [x] Gestion des profils de serveurs avec auto-discovery Mojang API
+- [x] Éditeur de server.properties intégré
+- [x] Support multi-serveurs simultanés
+- [x] Gestion des sessions screen
+- [x] Validation des entrées utilisateur
 
-#### User Story 3: Sauvegardes automatisées (P3)
-- [ ] Création manuelle de sauvegardes
-- [ ] Planification de sauvegardes (cron)
-- [ ] Restauration depuis sauvegarde
-- [ ] Politique de rétention
-- [ ] Vérification d'intégrité (SHA256)
+#### User Story 3: Sauvegardes automatisées (P3) ✅ COMPLÉTÉ
+- [x] Création manuelle de sauvegardes
+- [x] Planification de sauvegardes via cron
+- [x] Restauration depuis sauvegarde avec backup pré-restore
+- [x] Politique de rétention automatique
+- [x] Vérification d'intégrité SHA256
+- [x] Sauvegardes incrémentales avec rdiff-backup
+- [x] Métadonnées JSON pour chaque backup
+- [x] Monitoring de l'espace disque
+- [x] Compression tar.gz
 
-#### User Story 4: Intégration DSM (P4)
-- [ ] Support reverse proxy DSM
-- [ ] Intégration syslog
-- [ ] Notifications DSM
-- [ ] Limites de ressources
-- [ ] Auto-démarrage au boot
-- [ ] Gestion arrêt gracieux
+#### User Story 4: Intégration DSM (P4) ✅ COMPLÉTÉ
+- [x] Support reverse proxy DSM (Application Portal)
+- [x] Intégration syslog DSM (facility local0)
+- [x] Notifications dans DSM Log Center
+- [x] Limites de ressources (-Xmx/-Xms configurables)
+- [x] Auto-démarrage au boot du NAS
+- [x] Gestion arrêt gracieux (shutdown servers avant arrêt)
+- [x] Détection automatique Java DSM
+- [x] Dashboard de monitoring système
+- [x] Support WebSocket via reverse proxy
+- [x] Détection de crash serveur
 
-#### User Story 5: Mise à jour et désinstallation (P5)
-- [ ] Migration de version automatique
-- [ ] Préservation des données
-- [ ] Désinstallation propre
-- [ ] Documentation de mise à jour
+#### User Story 5: Mise à jour et désinstallation (P5) ✅ COMPLÉTÉ
+- [x] Migration de version automatique
+- [x] Préservation des données lors upgrade
+- [x] Désinstallation propre avec préservation données optionnelle
+- [x] Documentation de mise à jour complète
+- [x] Détection de réinstallation
+- [x] Backup config automatique avant upgrade
+- [x] Framework de migration pour futures versions
 
 ### Fonctionnalités futures (après 1.0.0)
 

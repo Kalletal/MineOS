@@ -84,6 +84,15 @@ fi
 
 print_info "mineos-node submodule is initialized"
 
+# Download Node.js 14.x if not present
+if [ ! -f "${SCRIPT_DIR}/build/nodejs_bin/bin/node" ]; then
+    print_step "Downloading Node.js 14.21.3..."
+    "${SCRIPT_DIR}/scripts/download-nodejs.sh"
+else
+    print_info "Node.js 14.21.3 already downloaded"
+    "${SCRIPT_DIR}/build/nodejs_bin/bin/node" --version
+fi
+
 # Verify MineOS package exists in spksrc
 if [ ! -f "${BUILD_DIR}/spk/mineos/Makefile" ]; then
     print_error "MineOS package definition not found in spksrc"
@@ -146,12 +155,18 @@ if [ -d "${STAGING_DIR}" ]; then
     # Fix all directories to 755
     find "${STAGING_DIR}" -type d -exec chmod 755 {} \; 2>/dev/null
 
-    # Fix all files to 644
-    find "${STAGING_DIR}" -type f -exec chmod 644 {} \; 2>/dev/null
+    # Fix all files to 644 (excluding bin/ directory)
+    find "${STAGING_DIR}" -type f ! -path "*/bin/*" -exec chmod 644 {} \; 2>/dev/null
 
     # Make shell scripts executable (755)
     find "${STAGING_DIR}" -type f -name "*.sh" -exec chmod 755 {} \; 2>/dev/null
     find "${STAGING_DIR}" -type f -name "webui*.js" -exec chmod 755 {} \; 2>/dev/null
+
+    # Fix Node.js binaries to 755
+    if [ -d "${STAGING_DIR}/bin" ]; then
+        print_info "Setting Node.js binaries to executable (755)..."
+        find "${STAGING_DIR}/bin" -type f -exec chmod 755 {} \; 2>/dev/null
+    fi
 
     # Recreate package.tgz with fixed permissions
     print_info "Recreating package.tgz with correct permissions..."
@@ -159,6 +174,12 @@ if [ -d "${STAGING_DIR}" ]; then
     find . -mindepth 1 -maxdepth 1 -not -empty | \
     tar cpzf "${WORK_DIR}/package.tgz" --owner=root --group=root --files-from=/dev/stdin && \
     cd "${SCRIPT_DIR}"
+
+    # Update checksum in INFO file
+    print_info "Updating checksum in INFO file..."
+    NEW_CHECKSUM=$(md5sum "${WORK_DIR}/package.tgz" | cut -d' ' -f1)
+    sed -i "s/^checksum=.*/checksum=\"${NEW_CHECKSUM}\"/" "${WORK_DIR}/INFO"
+    print_info "New checksum: ${NEW_CHECKSUM}"
 fi
 
 # Fix SPK wrapper files permissions
@@ -183,7 +204,7 @@ fi
 # Recreate final SPK with fixed permissions and signature
 print_info "Creating final SPK package..."
 cd "${WORK_DIR}" && \
-tar cpf "${BUILD_DIR}/packages/MineOS_${ARCH}-${DSM_VERSION}_1.0.0-1.spk" \
+tar cpf "${BUILD_DIR}/packages/mineos_${ARCH}-${DSM_VERSION}_1.0.0-1.spk" \
     --group=root --owner=root \
     package.tgz INFO scripts conf PACKAGE_ICON.PNG PACKAGE_ICON_256.PNG WIZARD_UIFILES syno_signature.asc && \
 cd "${SCRIPT_DIR}"
@@ -191,7 +212,7 @@ print_info "SPK created with correct permissions and signature"
 
 # Locate the built SPK file
 print_step "Locating built SPK package..."
-SPK_FILE=$(find "${BUILD_DIR}/packages" -name "MineOS*.spk" -type f | head -n 1)
+SPK_FILE=$(find "${BUILD_DIR}/packages" -name "mineos*.spk" -type f | head -n 1)
 
 if [ -z "$SPK_FILE" ]; then
     print_error "Built SPK file not found in ${BUILD_DIR}/packages/"

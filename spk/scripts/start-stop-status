@@ -1,24 +1,27 @@
 #!/bin/bash
 # start-stop-status script for MineOS DSM package
 
-SYNOPKG_PKGNAME="MineOS"
+SYNOPKG_PKGNAME="mineos"
 SYNOPKG_PKGDEST="/var/packages/${SYNOPKG_PKGNAME}/target"
 SYNOPKG_PKGVAR="/var/packages/${SYNOPKG_PKGNAME}/var"
 PID_FILE="${SYNOPKG_PKGVAR}/mineos.pid"
 LOG_FILE="${SYNOPKG_PKGVAR}/logs/service.log"
 
 # User configuration
-MINEOS_USER="mineos"
-MINEOS_GROUP="mineos"
+# DSM creates service user with sc- prefix when SERVICE_USER=auto
+# Use the user created by DSM (should be passed as environment variable)
+MINEOS_USER="${SYNOPKG_USER:-mineos}"
+MINEOS_GROUP="${SYNOPKG_USER:-mineos}"
 
 # Node.js and application paths
 NODE_BIN="${SYNOPKG_PKGDEST}/bin/node"
-WEBUI_SCRIPT="${SYNOPKG_PKGDEST}/webui.js"
-NODE_MODULES="${SYNOPKG_PKGDEST}/node_modules"
+WEBUI_SCRIPT="${SYNOPKG_PKGDEST}/app/webui-dsm.js"
+NODE_MODULES="${SYNOPKG_PKGDEST}/app/node_modules"
 
 # Environment
 export NODE_PATH="${NODE_MODULES}"
-export PATH="${SYNOPKG_PKGDEST}/bin:${PATH}"
+# Add /opt paths for opkg-installed tools (screen is in /opt/sbin)
+export PATH="${SYNOPKG_PKGDEST}/bin:/opt/bin:/opt/sbin:/usr/local/bin:${PATH}"
 
 log() {
     echo "[$(date '+%Y-%m-%d %H:%M:%S')] $1" >> "${LOG_FILE}"
@@ -50,15 +53,46 @@ find_java() {
 start_daemon() {
     log "Starting MineOS service..."
 
-    # Ensure directories exist
-    mkdir -p "${SYNOPKG_PKGVAR}/logs"
-    mkdir -p "/volume1/minecraft"
-    mkdir -p "/volume1/minecraft-backups"
+    # Ensure ALL required directories exist (start-stop-status runs as root)
+    # Create package directories
+    mkdir -p "${SYNOPKG_PKGVAR}/logs" 2>/dev/null || true
+    mkdir -p "${SYNOPKG_PKGVAR}/profiles" 2>/dev/null || true
 
-    # Set ownership
-    chown -R ${MINEOS_USER}:${MINEOS_GROUP} "${SYNOPKG_PKGVAR}"
-    chown -R ${MINEOS_USER}:${MINEOS_GROUP} "/volume1/minecraft" 2>/dev/null || true
-    chown -R ${MINEOS_USER}:${MINEOS_GROUP} "/volume1/minecraft-backups" 2>/dev/null || true
+    # Set ownership on package directories
+    chown ${MINEOS_USER}:${MINEOS_USER} "${SYNOPKG_PKGVAR}/logs" 2>/dev/null || true
+    chown ${MINEOS_USER}:${MINEOS_USER} "${SYNOPKG_PKGVAR}/profiles" 2>/dev/null || true
+
+    # Create user data directories
+    # MineOS expects /volume1/minecraft as base directory
+    # Create it if it doesn't exist (needs root)
+    if [ ! -d "/volume1/minecraft" ]; then
+        mkdir -p "/volume1/minecraft" 2>/dev/null && log "Created /volume1/minecraft" || log "WARNING: Could not create /volume1/minecraft"
+    fi
+    if [ -d "/volume1/minecraft" ]; then
+        chown ${MINEOS_USER}:${MINEOS_USER} "/volume1/minecraft" 2>/dev/null || log "WARNING: Could not chown /volume1/minecraft"
+        chmod 0750 "/volume1/minecraft" 2>/dev/null || true
+    fi
+
+    # Create subdirectories in /volume1/minecraft
+    for dir in "/volume1/minecraft/servers" "/volume1/minecraft/backup" "/volume1/minecraft/archive" "/volume1/minecraft/import"; do
+        if [ ! -d "$dir" ]; then
+            mkdir -p "$dir" 2>/dev/null && log "Created directory: $dir" || log "WARNING: Could not create $dir"
+        fi
+        # Ensure correct ownership
+        if [ -d "$dir" ]; then
+            chown -R ${MINEOS_USER}:${MINEOS_USER} "$dir" 2>/dev/null || log "WARNING: Could not chown $dir"
+            chmod 0750 "$dir" 2>/dev/null || true
+        fi
+    done
+
+    # Also create backup directory (separate location)
+    if [ ! -d "/volume1/minecraft-backups" ]; then
+        mkdir -p "/volume1/minecraft-backups" 2>/dev/null && log "Created /volume1/minecraft-backups" || log "WARNING: Could not create /volume1/minecraft-backups"
+    fi
+    if [ -d "/volume1/minecraft-backups" ]; then
+        chown ${MINEOS_USER}:${MINEOS_USER} "/volume1/minecraft-backups" 2>/dev/null || log "WARNING: Could not chown /volume1/minecraft-backups"
+        chmod 0750 "/volume1/minecraft-backups" 2>/dev/null || true
+    fi
 
     # Find Java
     find_java
@@ -69,24 +103,40 @@ start_daemon() {
         return 1
     fi
 
-    # Check if webui.js exists
+    # Check if webui-dsm.js exists
     if [ ! -f "${WEBUI_SCRIPT}" ]; then
-        log "ERROR: webui.js not found at ${WEBUI_SCRIPT}"
+        log "ERROR: webui-dsm.js not found at ${WEBUI_SCRIPT}"
         return 1
     fi
 
-    # Start Node.js process as mineos user
-    su - ${MINEOS_USER} -s /bin/sh -c "cd ${SYNOPKG_PKGDEST} && ${NODE_BIN} ${WEBUI_SCRIPT} >> ${LOG_FILE} 2>&1 &echo \$! > ${PID_FILE}"
+    # Start the service in background
+    # On DSM 7, the start-stop-status script already runs as the correct user (defined in privilege file)
+    # We just need to launch the process in the background
+    cd "${SYNOPKG_PKGDEST}/app" || {
+        log "ERROR: Failed to change to app directory"
+        return 1
+    }
 
-    sleep 2
+    # Launch Node.js in background and capture PID
+    # Pass PATH explicitly to Node.js environment (screen is in /opt/sbin)
+    env PATH="${SYNOPKG_PKGDEST}/bin:/opt/bin:/opt/sbin:/usr/local/bin:${PATH}" \
+        NODE_PATH="${NODE_MODULES}" \
+        "${NODE_BIN}" "${WEBUI_SCRIPT}" >> "${LOG_FILE}" 2>&1 &
+    local pid=$!
+    echo ${pid} > "${PID_FILE}"
+
+    sleep 3
+    log "Started MineOS service with PID: ${pid}"
 
     if [ -f "${PID_FILE}" ]; then
-        local pid=$(cat "${PID_FILE}")
-        if ps -p ${pid} > /dev/null 2>&1; then
-            log "MineOS service started successfully (PID: ${pid})"
+        local check_pid=$(cat "${PID_FILE}")
+        if ps -p ${check_pid} > /dev/null 2>&1; then
+            log "MineOS service started successfully (PID: ${check_pid})"
             return 0
         else
-            log "ERROR: MineOS service failed to start"
+            log "ERROR: MineOS service process died after start"
+            log "Checking last 10 lines of log for errors:"
+            tail -10 "${LOG_FILE}" >> "${LOG_FILE}.debug" 2>&1
             rm -f "${PID_FILE}"
             return 1
         fi

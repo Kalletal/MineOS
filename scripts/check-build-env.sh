@@ -96,10 +96,11 @@ else
     check_fail "MineOS Makefile not found"
 fi
 
-if [ -f "build/spksrc/spk/mineos/src/installer" ]; then
-    check_pass "Installer script exists"
+# Note: INSTALLER_SCRIPT is not used in DSM 7.0+ (uses preinst/postinst instead)
+if [ -L "build/spksrc/spk/mineos/src/preinst" ]; then
+    check_pass "Installation scripts configured (preinst/postinst)"
 else
-    check_fail "Installer script not found"
+    check_fail "Installation scripts not found"
 fi
 
 if [ -f "build/spksrc/spk/mineos/src/start-stop-status" ] || [ -L "build/spksrc/spk/mineos/src/start-stop-status" ]; then

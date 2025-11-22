@@ -1,13 +1,16 @@
 #!/bin/bash
 # postinst script for MineOS - post-installation setup
 
-SYNOPKG_PKGNAME="MineOS"
-SYNOPKG_PKGDEST="/var/packages/${SYNOPKG_PKGNAME}/target"
-SYNOPKG_PKGVAR="/var/packages/${SYNOPKG_PKGNAME}/var"
-SYNOPKG_PKGETC="/var/packages/${SYNOPKG_PKGNAME}/etc"
+# These variables are provided by DSM package manager
+SYNOPKG_PKGNAME="${SYNOPKG_PKGNAME:-mineos}"
+SYNOPKG_PKGDEST="${SYNOPKG_PKGDEST:-/var/packages/${SYNOPKG_PKGNAME}/target}"
+SYNOPKG_PKGVAR="${SYNOPKG_PKGVAR:-/var/packages/${SYNOPKG_PKGNAME}/var}"
+SYNOPKG_PKGETC="${SYNOPKG_PKGETC:-/var/packages/${SYNOPKG_PKGNAME}/etc}"
 
-MINEOS_USER="mineos"
-MINEOS_GROUP="mineos"
+# Use the service user created by DSM (via SERVICE_USER=auto in Makefile)
+# DSM provides this via the 'synopkg_user' variable
+MINEOS_USER="${synopkg_user:-sc-mineos}"
+MINEOS_GROUP="${synopkg_user:-sc-mineos}"
 
 log() {
     echo "[MineOS postinst] $1"
@@ -19,19 +22,9 @@ error_exit() {
     exit 1
 }
 
-# Create mineos user and group
-log "Creating ${MINEOS_USER} user and group..."
-
-if ! synogroup --get ${MINEOS_GROUP} &>/dev/null; then
-    synogroup --add ${MINEOS_GROUP} || error_exit "Failed to create ${MINEOS_GROUP} group"
-    log "Created ${MINEOS_GROUP} group"
-fi
-
-if ! synouser --get ${MINEOS_USER} &>/dev/null; then
-    synouser --add ${MINEOS_USER} "" "MineOS Service User" 0 "" 0 || error_exit "Failed to create ${MINEOS_USER} user"
-    synogroup --member ${MINEOS_GROUP} ${MINEOS_USER} || log "Warning: Failed to add ${MINEOS_USER} to ${MINEOS_GROUP}"
-    log "Created ${MINEOS_USER} user"
-fi
+# User and group are automatically created by DSM when SERVICE_USER=auto
+# No need to create them manually
+log "Using service user: ${MINEOS_USER}"
 
 # Create directory structure
 log "Creating directory structure..."

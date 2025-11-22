@@ -2,11 +2,5 @@
   "defaults": {
     "run-as": "package"
   },
-  "username": "mineos",
-  "ctrl-script": [
-    {
-      "action": "start-stop-status",
-      "run-as": "package"
-    }
-  ]
+  "username": "mineos"
 }
